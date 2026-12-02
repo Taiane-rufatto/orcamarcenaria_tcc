@@ -13,11 +13,17 @@ import {
 
 const UNIDADES = ['un', 'm', 'm²', 'ml', 'ch', 'kg', 'L', 'pç', 'h']
 const REGRAS: Record<RegraArredondamento, string> = {
-  duas_casas: 'Não arredondar: mantém os centavos',
+  duas_casas: 'Não arredondar',
   real_inteiro: 'Para cima, ao real: R$ 2.758,71 vira R$ 2.759,00',
   dezena: 'Para cima, à dezena: R$ 2.758,71 vira R$ 2.760,00',
 }
 type Origem = 'material' | 'servico' | 'avulso'
+
+// Confirmação passageira: aparece depois de salvar e some sozinha.
+function avisarPorPouco(definir: (texto: string) => void, texto: string) {
+  definir(texto)
+  setTimeout(() => definir(''), 2000)
+}
 
 // Tela de composição do orçamento (US07–US11) e do seu acompanhamento (US12, US13). Toda ação envia a
 // alteração e troca o orçamento inteiro pela resposta da API, que já vem recalculada pelo servidor (D019).
@@ -38,6 +44,8 @@ export function Orcamento() {
   const [textos, setTextos] = useState({ especificacoes: '', observacoes: '' })
   const [baixando, setBaixando] = useState(false)
   const [avisoCopia, setAvisoCopia] = useState('')
+  const [avisoLucro, setAvisoLucro] = useState('')
+  const [avisoTextos, setAvisoTextos] = useState('')
 
   useEffect(() => {
     let atual = true
@@ -69,6 +77,8 @@ export function Orcamento() {
 
   // Executa uma alteração; em caso de sucesso, a resposta substitui o orçamento exibido.
   async function executar(acao: Promise<DadosOrcamento>): Promise<boolean> {
+    setAvisoLucro('')
+    setAvisoTextos('')
     try {
       setOrcamento(await acao)
       setErro('')
@@ -107,6 +117,7 @@ export function Orcamento() {
       setOrcamento(salvo)
       setTextos({ especificacoes: salvo.especificacoes, observacoes: salvo.observacoes })
       setErro('')
+      avisarPorPouco(setAvisoTextos, '✓ Textos salvos')
       return true
     } catch (causa) {
       setErro(causa instanceof Error ? causa.message : 'Não foi possível salvar os textos')
@@ -141,10 +152,10 @@ export function Orcamento() {
     executar(registrarOrcamento(id))
   }
 
-  function salvarCabecalho(evento: FormEvent<HTMLFormElement>) {
+  async function salvarCabecalho(evento: FormEvent<HTMLFormElement>) {
     evento.preventDefault()
     const dados = new FormData(evento.currentTarget)
-    executar(alterarCabecalho(id, {
+    const salvou = await executar(alterarCabecalho(id, {
       clienteId: String(dados.get('clienteId')),
       descricaoProjeto: String(dados.get('descricaoProjeto')),
       dataEmissao: String(dados.get('dataEmissao')),
@@ -154,6 +165,7 @@ export function Orcamento() {
       regraArredondamento: String(dados.get('regraArredondamento')) as RegraArredondamento,
       ...textos,
     }))
+    if (salvou) avisarPorPouco(setAvisoLucro, '✓ Salvo. O preço foi recalculado.')
   }
 
   async function incluirItem(evento: FormEvent<HTMLFormElement>) {
@@ -246,7 +258,10 @@ export function Orcamento() {
           {orcamento.memorial.multiplicadorEquivalente && <p className="ajuda" style={{ margin: '12px 0 0' }}>
             Markup de {paraCampo(orcamento.percentualLucro)}% = {paraCampo(orcamento.memorial.multiplicadorEquivalente)}× o custo.
           </p>}
-          <div className="acoes"><button>Salvar dados e lucro</button></div>
+          <div className="acoes">
+            <button>Salvar dados e lucro</button>
+            {avisoLucro && <span className="salvo" role="status">{avisoLucro}</span>}
+          </div>
         </form>
       </section>}
 
@@ -265,11 +280,11 @@ export function Orcamento() {
               placeholder="Ex.: entrega em 20 dias úteis; 50% na aprovação e 50% na entrega" />
           </label>
         </div>
-        {/* Sem pendência, o botão some e a tela diz que está tudo salvo: botão apagado parecia "carregando". */}
+        {/* Sem pendência, o botão some; a confirmação de salvo aparece só por uns segundos (botão apagado parecia "carregando"). */}
         <div className="acoes">
           {textosPendentes
             ? <><button onClick={salvarTextos}>Salvar textos</button><span className="ajuda" style={{ margin: 0, alignSelf: 'center' }}>Alterações não salvas</span></>
-            : <span className="salvo" role="status">✓ Textos salvos</span>}
+            : avisoTextos && <span className="salvo" role="status">{avisoTextos}</span>}
         </div>
       </section>}
 

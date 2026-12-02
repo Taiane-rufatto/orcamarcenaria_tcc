@@ -108,7 +108,7 @@ export function MinhaMarcenaria() {
           <label>Percentual de lucro (%)<input name="percentualLucro" inputMode="decimal" defaultValue={paraCampo(p.percentualLucro)} required /></label>
           <label>Arredondamento do preço
             <select name="regraArredondamento" defaultValue={p.regraArredondamento}>
-              <option value="duas_casas">Não arredondar: mantém os centavos</option>
+              <option value="duas_casas">Não arredondar</option>
               <option value="real_inteiro">Para cima, ao real: R$ 2.758,71 vira R$ 2.759,00</option>
               <option value="dezena">Para cima, à dezena: R$ 2.758,71 vira R$ 2.760,00</option>
             </select>
