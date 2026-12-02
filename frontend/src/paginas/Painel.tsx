@@ -65,7 +65,7 @@ export function Painel() {
             aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.min(100, Math.round(Number(painel.meta.percentual)))}>
             <span style={{ width: `${painel.meta.percentual}%` }} />
           </div>
-          <p className="ajuda">Soma os orçamentos aprovados emitidos neste mês, independentemente de pagamento.</p>
+          <p className="ajuda">Soma os orçamentos aprovados emitidos neste mês.</p>
         </>
         : <p className="ajuda">Defina uma meta de vendas do mês em <Link to="/minha-marcenaria">Minha marcenaria</Link> para acompanhar o quanto já foi fechado em orçamentos aprovados.</p>}
     </section>}

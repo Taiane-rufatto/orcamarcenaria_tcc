@@ -50,7 +50,7 @@ describe('Painel do mês (RF47, RF48 e RF60 a RF63)', () => {
     mostrar()
     await waitFor(() => expect(screen.getByText(/Sua meta de vendas é/)).toBeTruthy())
     expect(screen.getByText(/Sua meta de vendas é/).textContent).toBe('Sua meta de vendas é R$ 10.000,00. Você fechou R$ 6.960,00 em orçamentos aprovados (69,60%). Faltam R$ 3.040,00.')
-    expect(screen.getByText(/independentemente de pagamento/)).toBeTruthy()
+    expect(screen.getByText(/Soma os orçamentos aprovados emitidos neste mês\./)).toBeTruthy()
     cleanup()
 
     consultar.mockResolvedValue({ ...outubro, meta: { meta: '4000.00', aprovado: '6960.00', percentual: '174.00', falta: '0.00', atingida: true } })
