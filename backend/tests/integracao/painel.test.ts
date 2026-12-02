@@ -239,10 +239,13 @@ describe('cobrança da mão de obra (spec 024, RN18 e RN19)', () => {
   it('média ponderada da hora de serviço, participação no preço e variação contra o mês anterior', async () => {
     const { token, clienteId } = await conta('cobranca.hora')
     // Setembro: 8 h a 40,00 = 320,00 (valor médio da hora 40,00).
-    await enviar(token, await comServicoPorHora(token, await criar(token, clienteId, '2026-09-10', '100', '100'), '8', '40'))
+    await responder(token, await enviar(token, await comServicoPorHora(token, await criar(token, clienteId, '2026-09-10', '100', '100'), '8', '40')), 'aprovado')
     // Outubro: 8 h a 50,00 = 400,00 e 2 h a 100,00 = 200,00 → 600,00 ÷ 10 h = 60,00 por hora.
     const outubro = await criar(token, clienteId, '2026-10-05', '100', '100')
-    await enviar(token, await comServicoPorHora(token, await comServicoPorHora(token, outubro, '8', '50'), '2', '100'))
+    await responder(token, await enviar(token, await comServicoPorHora(token, await comServicoPorHora(token, outubro, '8', '50'), '2', '100')), 'aprovado')
+    // Enviado sem resposta e recusado não entram na conta, nem na mão de obra nem na hora.
+    await enviar(token, await comServicoPorHora(token, await criar(token, clienteId, '2026-10-07', '100', '100'), '4', '500'))
+    await responder(token, await enviar(token, await comServicoPorHora(token, await criar(token, clienteId, '2026-10-08', '100', '100'), '4', '500')), 'recusado')
 
     const painel = await esperar<Painel>(chamar(token, '/painel?mes=2026-10'), 200)
     expect(painel.cobranca).toMatchObject({
@@ -253,13 +256,14 @@ describe('cobrança da mão de obra (spec 024, RN18 e RN19)', () => {
     expect(painel.cobranca.percentualDoPreco).toBe('42.86')
   })
 
-  it('rascunho não entra; sem serviço por hora não há valor da hora; sem mês anterior não há variação', async () => {
+  it('só aprovado entra; sem serviço por hora não há valor da hora; sem mês anterior não há variação', async () => {
     const { token, clienteId } = await conta('cobranca.vazia')
     await comServicoPorHora(token, await criar(token, clienteId, '2026-10-05', '100', '100'), '8', '50') // rascunho
     expect(await esperar<Painel>(chamar(token, '/painel?mes=2026-10'), 200)).toMatchObject({
       cobranca: { maoDeObra: '0.00', valorMedioDaHora: null, variacaoDaHora: null },
     })
-    await enviar(token, await criar(token, clienteId, '2026-10-06', '100', '100')) // só material
+    await enviar(token, await comServicoPorHora(token, await criar(token, clienteId, '2026-10-06', '100', '100'), '8', '50')) // enviado sem resposta
+    await responder(token, await enviar(token, await criar(token, clienteId, '2026-10-06', '100', '100')), 'aprovado') // aprovado, só material
     expect((await esperar<Painel>(chamar(token, '/painel?mes=2026-10'), 200)).cobranca.valorMedioDaHora).toBeNull()
   })
 })

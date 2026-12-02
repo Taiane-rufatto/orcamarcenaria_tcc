@@ -211,7 +211,7 @@ aviso      = percentual < lucro_minimo             (só se o mínimo foi informa
 
 ### 6.3 Mão de obra, variação de preço e meta do mês (spec 024) — também fora do preço
 
-**RN18 — Cobrança de mão de obra.** Só orçamentos enviados do mês (tudo, menos rascunho). Mão de obra = soma dos subtotais de serviço; participação = mão de obra ÷ soma dos preços finais × 100. **Valor médio da hora** = soma dos valores dos serviços cobrados por hora (unidade `h`) ÷ soma das horas, média ponderada; sem horas, não há valor. Exemplo: 8 h a 50,00 e 2 h a 100,00 dão 600,00 ÷ 10 h = 60,00 por hora. Implementação em `backend/src/dominio/painel/painel.ts`.
+**RN18 — Cobrança de mão de obra.** Só orçamentos **aprovados** do mês (aprovado, em produção e entregue, os mesmos da meta e de "O que entrou"; enviado sem resposta, recusado, vencido e rascunho ficam de fora). Mão de obra = soma dos subtotais de serviço; participação = mão de obra ÷ soma dos preços finais × 100. **Valor médio da hora** = soma dos valores dos serviços cobrados por hora (unidade `h`) ÷ soma das horas, média ponderada; sem horas, não há valor. Exemplo: 8 h a 50,00 e 2 h a 100,00 dão 600,00 ÷ 10 h = 60,00 por hora. Implementação em `backend/src/dominio/painel/painel.ts`.
 
 **RN19 — Variação de preço.** `percentual = arred2((atual − anterior) ÷ anterior × 100)`; "subindo" se positivo, "caindo" se negativo e "estável" se 0,00% (tendência pelo percentual já arredondado). Sem valor anterior (ou zero), não compara. Serve ao custo dos materiais (de 90 dias atrás, ou o primeiro registrado do histórico, até o custo atual; os 10 mais usados nos orçamentos enviados dos últimos 90 dias) e ao valor médio da hora (contra o mês anterior). Exemplos: de 289,90 para 313,09 é +8,00%; de 50,00 para 45,00 é −10,00%.
 

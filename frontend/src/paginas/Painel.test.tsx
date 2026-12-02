@@ -35,12 +35,14 @@ describe('Painel do mês (RF47, RF48 e RF60 a RF63)', () => {
     await waitFor(() => expect(screen.getByText(/orçamentos enviados foram aprovados/)).toBeTruthy())
 
     expect(screen.getByText(/orçamentos enviados foram aprovados/).textContent).toBe('2 de 5 orçamentos enviados foram aprovados (40,00%).')
-    expect(screen.getByText(/em orçamentos, com/).textContent).toBe('Você aprovou R$ 6.960,00 em orçamentos, com R$ 2.928,90 de lucro (42,08% do preço).')
     const linhas = screen.getAllByRole('term').map((t) => `${t.textContent} ${t.nextElementSibling?.textContent}`)
     // Os grupos não se misturam: os seis primeiros somam os enviados (1+1+0+1+1+1 = 5) e rascunho fica de fora.
+    // Depois vêm os números dos cards "O que entrou" e "Mão de obra".
     expect(linhas).toEqual([
       'Somente aprovados 1', 'Aprovados e em produção 1', 'Aprovados e entregues 0',
       'Esperando resposta 1', 'Recusados 1', 'Vencidos sem resposta 1', 'Rascunhos (não enviados) 1',
+      'Aprovado R$ 6.960,00', 'Lucro R$ 2.928,90',
+      'Serviço total no mês R$ 1.490,00', 'Valor médio da hora R$ 55,00',
     ])
     expect(screen.getByText(/outubro de 2026/)).toBeTruthy()
   })
@@ -66,16 +68,26 @@ describe('Painel do mês (RF47, RF48 e RF60 a RF63)', () => {
   it('mão de obra: soma, participação no preço e variação da hora contra o mês anterior', async () => {
     consultar.mockResolvedValue(outubro)
     mostrar()
-    await waitFor(() => expect(screen.getByText(/A mão de obra somou/)).toBeTruthy())
-    expect(screen.getByText(/A mão de obra somou/).textContent).toBe('A mão de obra somou R$ 1.490,00, que é 21,41% do preço dos orçamentos enviados.')
-    expect(screen.getByText(/valor médio da sua hora de serviço/).textContent)
-      .toBe('O valor médio da sua hora de serviço foi R$ 55,00 (no mês anterior foi R$ 50,00: subiu 10,00%).')
+    await waitFor(() => expect(screen.getByText('Mão de obra', { selector: 'h2' })).toBeTruthy())
+    expect(screen.getByText('Valor médio da hora').nextElementSibling?.textContent).toBe('R$ 55,00')
+    const selo = screen.getByText((texto) => texto.startsWith('subiu 10,00%'))
+    expect(selo.textContent).toBe('subiu 10,00% (era R$ 50,00)')
+    expect(selo.className).toContain('subindo')
   })
 
   it('sem serviço por hora no mês, avisa em vez de mostrar valor da hora', async () => {
     consultar.mockResolvedValue({ ...outubro, cobranca: { ...outubro.cobranca, valorMedioDaHora: null, variacaoDaHora: null } })
     mostrar()
     await waitFor(() => expect(screen.getByText(/Nenhum serviço cobrado por hora/)).toBeTruthy())
+  })
+
+  it('sem orçamento aprovado no mês, a mão de obra avisa em vez de mostrar R$ 0,00', async () => {
+    consultar.mockResolvedValue({
+      ...outubro, aprovados: { ...outubro.aprovados, quantidade: 0, soAprovados: 0, emProducao: 0 },
+      cobranca: { maoDeObra: '0.00', percentualDoPreco: null, valorMedioDaHora: null, valorMedioDaHoraNoMesAnterior: null, variacaoDaHora: null },
+    })
+    mostrar()
+    await waitFor(() => expect(screen.getAllByText(/Nenhum orçamento aprovado neste mês ainda/).length).toBe(2))
   })
 
   it('preços dos materiais: subindo, estável e caindo, com os valores de antes e de agora', async () => {

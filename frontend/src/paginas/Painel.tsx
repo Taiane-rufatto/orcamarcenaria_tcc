@@ -99,19 +99,36 @@ export function Painel() {
         {painel.aprovados.quantidade === 0
           ? <p className="ajuda">Nenhum orçamento aprovado neste mês ainda.</p>
           : <>
-            <p>Você aprovou {exibirMoeda(painel.aprovados.valor)} em orçamentos, com {exibirMoeda(painel.aprovados.lucro)} de lucro
-              {painel.aprovados.percentualDoPreco !== null && <> ({paraCampo(painel.aprovados.percentualDoPreco)}% do preço)</>}.</p>
+            <dl className="numeros">
+              <div><dt>Aprovado</dt><dd>{exibirMoeda(painel.aprovados.valor)}</dd></div>
+              <div><dt>Lucro</dt><dd>{exibirMoeda(painel.aprovados.lucro)}</dd></div>
+            </dl>
+            <p className="ajuda">Só orçamentos aprovados deste mês.</p>
           </>}
       </section>
 
       {hora && <section className="folha card-painel">
-        <h2>Quanto você cobra pela mão de obra</h2>
-        <p>A mão de obra somou {exibirMoeda(hora.maoDeObra)}
-          {hora.percentualDoPreco !== null && <>, que é {paraCampo(hora.percentualDoPreco)}% do preço dos orçamentos enviados</>}.</p>
-        {hora.valorMedioDaHora !== null
-          ? <p>O valor médio da sua hora de serviço foi {exibirMoeda(hora.valorMedioDaHora)}
-            {hora.valorMedioDaHoraNoMesAnterior !== null && <> (no mês anterior foi {exibirMoeda(hora.valorMedioDaHoraNoMesAnterior)}: {textoDaVariacao(hora.variacaoDaHora, { subindo: 'subiu', caindo: 'caiu', estavel: 'ficou igual' })})</>}.</p>
-          : <p className="ajuda">Nenhum serviço cobrado por hora nos orçamentos deste mês.</p>}
+        <h2>Mão de obra</h2>
+        {painel.aprovados.quantidade === 0
+          ? <p className="ajuda">Nenhum orçamento aprovado neste mês ainda.</p>
+          : <>
+            <dl className="numeros">
+              <div><dt>Serviço total no mês</dt><dd>{exibirMoeda(hora.maoDeObra)}</dd></div>
+              {hora.valorMedioDaHora !== null &&
+                <div><dt>Valor médio da hora</dt><dd>{exibirMoeda(hora.valorMedioDaHora)}</dd>
+                  {hora.valorMedioDaHoraNoMesAnterior !== null && hora.variacaoDaHora !== null &&
+                    <span className={`variacao hora ${hora.variacaoDaHora.tendencia}`}>
+                      {textoDaVariacao(hora.variacaoDaHora, { subindo: 'subiu', caindo: 'caiu', estavel: 'igual' })} (era {exibirMoeda(hora.valorMedioDaHoraNoMesAnterior)})
+                    </span>}
+                </div>}
+            </dl>
+            <p className="ajuda">
+              {hora.valorMedioDaHora === null
+                ? 'Nenhum serviço cobrado por hora nos orçamentos aprovados deste mês. '
+                : ''}
+              Só orçamentos aprovados deste mês.
+            </p>
+          </>}
       </section>}
     </>}
 

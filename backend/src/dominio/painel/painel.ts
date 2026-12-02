@@ -79,22 +79,25 @@ export interface LinhaCobranca {
 }
 
 export interface ResumoCobranca {
-  maoDeObra: string // soma dos subtotais de serviço dos orçamentos enviados
+  maoDeObra: string // soma dos subtotais de serviço dos orçamentos aprovados
   percentualDoPreco: string | null // mão de obra ÷ soma dos preços finais × 100
   valorMedioDaHora: string | null // valor das horas ÷ horas; nulo se não há serviço por hora
 }
 
-// RN18. Só orçamentos enviados (tudo, menos rascunho). O valor médio da hora é a média ponderada pelas horas:
-// soma dos valores dos serviços por hora ÷ soma das horas. Sem horas ou sem preço, o campo fica nulo.
+const APROVADAS: SituacaoPainel[] = ['aprovado', 'em_producao', 'entregue']
+
+// RN18. Só orçamentos aprovados (aprovado, em produção e entregue), os mesmos que a meta e "O que entrou" contam.
+// O valor médio da hora é a média ponderada pelas horas: soma dos valores dos serviços por hora ÷ soma das horas.
+// Sem horas ou sem preço, o campo fica nulo.
 export function resumirCobranca(linhas: LinhaCobranca[]): ResumoCobranca {
-  const enviadas = linhas.filter((l) => l.situacao !== 'rascunho')
-  const maoDeObra = somar(enviadas.map((l) => l.subtotalServicos))
-  const preco = somar(enviadas.map((l) => l.precoFinal))
-  const horas = somar(enviadas.map((l) => l.horas))
+  const aprovadas = linhas.filter((l) => APROVADAS.includes(l.situacao))
+  const maoDeObra = somar(aprovadas.map((l) => l.subtotalServicos))
+  const preco = somar(aprovadas.map((l) => l.precoFinal))
+  const horas = somar(aprovadas.map((l) => l.horas))
   return {
     maoDeObra: duas(maoDeObra),
     percentualDoPreco: preco.gt(0) ? duas(maoDeObra.div(preco).times(CEM)) : null,
-    valorMedioDaHora: horas.gt(0) ? duas(somar(enviadas.map((l) => l.valorDasHoras)).div(horas)) : null,
+    valorMedioDaHora: horas.gt(0) ? duas(somar(aprovadas.map((l) => l.valorDasHoras)).div(horas)) : null,
   }
 }
 

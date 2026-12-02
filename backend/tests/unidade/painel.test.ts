@@ -71,20 +71,24 @@ describe('RN14 — resumo do mês', () => {
 
 describe('RN18 — cobrança de mão de obra', () => {
   // Orçamento A: preço 4.200,00; serviços 800,00 (8 h a 50,00 = 400,00 e 8 h a 50,00 = 400,00).
-  // Orçamento B: preço 2.760,00; serviços 690,00, sendo 6 h a 55,00 = 330,00 por hora e 360,00 por unidade (fora da conta da hora).
+  // Orçamento B (em produção): preço 2.760,00; serviços 690,00, sendo 6 h a 55,00 = 330,00 por hora e 360,00 por unidade (fora da conta da hora).
+  // Enviado, recusado, vencido e rascunho não entram: só o que o cliente aprovou.
   const linhas: LinhaCobranca[] = [
     { situacao: 'aprovado', precoFinal: '4200.00', subtotalServicos: '800.00', horas: '16', valorDasHoras: '800.00' },
-    { situacao: 'enviado', precoFinal: '2760.00', subtotalServicos: '690.00', horas: '6', valorDasHoras: '330.00' },
+    { situacao: 'em_producao', precoFinal: '2760.00', subtotalServicos: '690.00', horas: '6', valorDasHoras: '330.00' },
+    { situacao: 'enviado', precoFinal: '5000.00', subtotalServicos: '1000.00', horas: '10', valorDasHoras: '1000.00' },
+    { situacao: 'recusado', precoFinal: '5000.00', subtotalServicos: '1000.00', horas: '10', valorDasHoras: '1000.00' },
+    { situacao: 'vencido', precoFinal: '5000.00', subtotalServicos: '1000.00', horas: '10', valorDasHoras: '1000.00' },
     { situacao: 'rascunho', precoFinal: '9999.00', subtotalServicos: '9999.00', horas: '99', valorDasHoras: '9999.00' },
   ]
 
-  it('soma a mão de obra, a participação no preço e a média ponderada da hora, sem o rascunho', () => {
+  it('soma a mão de obra, a participação no preço e a média ponderada da hora, só dos aprovados', () => {
     // mão de obra 1.490,00 de 6.960,00 = 21,41%; horas 22; valor das horas 1.130,00 ÷ 22 = 51,3636… = 51,36
     expect(resumirCobranca(linhas)).toEqual({ maoDeObra: '1490.00', percentualDoPreco: '21.41', valorMedioDaHora: '51.36' })
   })
 
-  it('sem serviço por hora não há valor da hora; sem orçamentos enviados não há percentual', () => {
-    expect(resumirCobranca([{ situacao: 'enviado', precoFinal: '1000.00', subtotalServicos: '200.00', horas: '0', valorDasHoras: '0' }]))
+  it('sem serviço por hora não há valor da hora; sem orçamentos aprovados não há percentual', () => {
+    expect(resumirCobranca([{ situacao: 'entregue', precoFinal: '1000.00', subtotalServicos: '200.00', horas: '0', valorDasHoras: '0' }]))
       .toEqual({ maoDeObra: '200.00', percentualDoPreco: '20.00', valorMedioDaHora: null })
     expect(resumirCobranca([])).toEqual({ maoDeObra: '0.00', percentualDoPreco: null, valorMedioDaHora: null })
   })
