@@ -244,7 +244,7 @@ export function Orcamento() {
             </label>
           </div>
           {orcamento.memorial.multiplicadorEquivalente && <p className="ajuda" style={{ margin: '12px 0 0' }}>
-            Markup de {paraCampo(orcamento.percentualLucro)}% = {paraCampo(orcamento.memorial.multiplicadorEquivalente)}× o custo. Para cobrar 2,5× o custo, informe 150%.
+            Markup de {paraCampo(orcamento.percentualLucro)}% = {paraCampo(orcamento.memorial.multiplicadorEquivalente)}× o custo.
           </p>}
           <div className="acoes"><button>Salvar dados e lucro</button></div>
         </form>
